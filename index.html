@@ -34,7 +34,7 @@ html[data-theme="light"] .err{background:#ffe1e1;color:#7a1414}
 .pstats{font-size:13px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(0,0,0,.35);vertical-align:-2px;margin-right:6px}
 /* 洋房平面圖棋盤：石造外圍、中央大廳紅地毯格子、房間發光邊框＋家具 */
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;border:3px solid #10130f;border-radius:20px;padding:12px;
+.board{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-auto-rows:1fr;aspect-ratio:1/1;gap:2px;border:3px solid #10130f;border-radius:20px;padding:9px;
 background:radial-gradient(ellipse at 50% 42%,rgba(255,205,110,.14),transparent 62%),repeating-conic-gradient(#2c322c 0% 25%,#232823 0% 50%) 0 0/34px 34px,linear-gradient(160deg,#333a33,#1c201c);
 box-shadow:inset 0 0 0 2px rgba(255,217,122,.35),inset 0 0 42px rgba(0,0,0,.75)}
 html[data-theme="light"] .board{background:radial-gradient(ellipse at 50% 42%,rgba(255,205,110,.20),transparent 62%),repeating-conic-gradient(#565e55 0% 25%,#474f46 0% 50%) 0 0/34px 34px,linear-gradient(160deg,#5d665c,#3c443c)}
@@ -63,6 +63,14 @@ background:linear-gradient(#17100b,#17100b) center/48% 80% no-repeat,linear-grad
 .cell .halltag{align-self:flex-start;font-size:12px;font-weight:800;background:rgba(10,8,6,.66);color:#ffe9b0;border-radius:999px;padding:0 8px}
 .cell .tokens{margin-top:auto}
 .cell.hall .tokens{margin:auto}
+.board .cell{min-height:0;height:100%}
+.sq{border-radius:3px;background:#7a4a2c;box-shadow:inset 0 0 0 1px rgba(255,233,176,.28);display:flex;align-items:center;justify-content:center;padding:0;border:none;min-height:0}
+.sq.alt{background:#6b3f24}
+.sq.carpet{background:#b8132a}.sq.carpet.alt{background:#a50f24}
+.sq.door{box-shadow:inset 0 0 0 2px #ffd97a,inset 0 -4px 0 rgba(255,217,122,.85)}
+button.sq.reach{cursor:pointer;animation:roomGlow 1.1s ease-in-out infinite alternate;position:relative;z-index:2}
+.tableblock{border-radius:6px;background:linear-gradient(160deg,#2b1c10,#17100b);border:2px solid rgba(255,217,122,.4);box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
+.pawn{width:92%;height:92%;max-width:30px;max-height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#14100a;border:2px solid rgba(0,0,0,.6);box-shadow:0 2px 5px rgba(0,0,0,.6);line-height:1}
 .tokens{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .tok{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;color:#111;border:1px solid rgba(0,0,0,.55);white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.55)}
 .weap{font-size:13px;margin-top:5px;color:#fff;background:rgba(10,8,6,.62);border-radius:999px;padding:1px 9px;align-self:flex-start;max-width:100%}
@@ -91,14 +99,26 @@ details.rules summary{cursor:pointer;font-weight:800;font-size:17px;padding:12px
 html[data-theme="light"] .result{background:linear-gradient(135deg,#d9c8ff,#ffd3e0);color:#21163d}
 @media(max-width:760px){.grid2,.below{grid-template-columns:1fr}.layout{grid-template-columns:1fr}
 .players{flex-direction:row;flex-wrap:wrap}.pcard{flex:1 1 calc(33.333% - 6px);min-width:0;padding:7px 8px}
-.cell,.cell.hall,.cell.blank{min-height:86px;padding:5px;min-width:0}.cell .rname{font-size:14px;padding:0 7px}.cell .furn{font-size:14px}.cell .halltag{font-size:11px}.board{gap:4px;padding:7px;grid-template-columns:repeat(5,minmax(0,1fr))}.layout>*{min-width:0}.players{width:100%;min-width:0}}
+.cell{padding:4px;min-width:0}.cell .rname{font-size:13px;padding:0 6px}.cell .furn{font-size:13px}.board{gap:1px;padding:5px}.pawn{font-size:10px;border-width:1px}.layout>*{min-width:0}.players{width:100%;min-width:0}}
 </style></head><body><div class="wrap" id="app"></div>
 <script>
 var SUS=[["紅小姐","#e8436b","🌹"],["黃上校","#f2c230","🎖️"],["梅教授","#9b6dd6","📚"],["綠先生","#37b56a","🌿"],["藍夫人","#4a90d9","🦚"],["白太太","#f2f2f2","🕊️"]];
 var WEAP=[["匕首","🗡️"],["燭台","🕯️"],["手槍","🔫"],["繩索","🪢"],["鉛管","🔧"],["螺絲鉗","🛠️"]];
 var ROOMS=[["書房","📖"],["圖書室","🏛️"],["溫室","🌱"],["客廳","🛋️"],["宴會廳","🎻"],["桌球室","🎱"],["大廳","🚪"],["飯廳","🍽️"],["廚房","🍳"]];
 var ROOM_FURN=["📚🪑","📖🛋️","🌿🪴","🛋️🔥","🎻🕯️","🎱","🚪🪜","🍽️🍷","🍳🥘"];
-var SECRET={0:8,8:0,2:6,6:2};
+var SECRET={0:8,8:0,2:3,3:2};
+/* 洋房平面圖棋盤 18x18：房間在四周，中央大廳多格子逐格走（原創重繪）
+   ROOM_RECT[i]=[x,y,寬,高]；DOORS[i]=該房間的房門格（大廳格子）；TABLES=中央長桌障礙 */
+var BW=18,BH=18;
+var ROOM_RECT=[[13,0,5,4],[0,6,4,6],[14,10,4,4],[13,14,5,4],[6,0,6,5],[14,5,4,4],[6,14,6,4],[0,14,5,4],[0,0,5,4]];
+var DOORS=[[[15,4]],[[4,8],[4,10]],[[13,12]],[[12,16]],[[7,5],[10,5]],[[13,7]],[[7,13],[10,13]],[[2,13]],[[2,4]]];
+var TABLES=[[7,7,2,3],[10,7,2,3],[7,11,2,1],[10,11,2,1]];
+var STARTS=["C9,13","C13,9","C4,5","C13,4","C5,13","C9,5"];
+var ROOM_AT={},BLOCKED={},DOOR_AT={};
+ROOM_RECT.forEach(function(rc,r){for(var y=rc[1];y<rc[1]+rc[3];y++)for(var x=rc[0];x<rc[0]+rc[2];x++)ROOM_AT[x+","+y]=r;});
+TABLES.forEach(function(rc){for(var y=rc[1];y<rc[1]+rc[3];y++)for(var x=rc[0];x<rc[0]+rc[2];x++)BLOCKED[x+","+y]=true;});
+DOORS.forEach(function(ds,r){ds.forEach(function(d){DOOR_AT[d[0]+","+d[1]]=r;});});
+function isSquare(x,y){return x>=0&&x<BW&&y>=0&&y<BH&&ROOM_AT[x+","+y]==null&&!BLOCKED[x+","+y];}
 var PEER_PREFIX="miao-tan-xun-xiong-";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -106,24 +126,25 @@ function makeCode(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<
 function cardName(c){return c[0]==="S"?SUS[c[1]][0]:c[0]==="W"?WEAP[c[1]][0]:ROOMS[c[1]][0];}
 function cardIcon(c){return c[0]==="S"?SUS[c[1]][2]:c[0]==="W"?WEAP[c[1]][1]:ROOMS[c[1]][1];}
 function cardCat(c){return c[0]==="S"?"嫌犯":c[0]==="W"?"兇器":"地點";}
-/* nodes: R0..R8 rooms, H<roomA>-<roomB> hallways between orthogonal rooms */
+/* nodes: R0..R8 房間, C<x>,<y> 大廳格子；房間只經房門格進出，進房間立即停止 */
 function neighbors(node){
  var out=[];
- if(node[0]==="R"){var r=+node[1],x=r%3,y=(r/3)|0;
-  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(nx<0||nx>2||ny<0||ny>2)return;var nr=ny*3+nx;out.push("H"+Math.min(r,nr)+"-"+Math.max(r,nr));});
- }else{var p=node.slice(1).split("-");out.push("R"+p[0],"R"+p[1]);}
+ if(node[0]==="R"){DOORS[+node[1]].forEach(function(d){out.push("C"+d[0]+","+d[1]);});}
+ else{var p=node.slice(1).split(","),x=+p[0],y=+p[1];
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){if(isSquare(x+d[0],y+d[1]))out.push("C"+(x+d[0])+","+(y+d[1]));});
+  if(DOOR_AT[x+","+y]!=null)out.push("R"+DOOR_AT[x+","+y]);}
  return out;
 }
 function reachableFrom(start,steps,occupied){
  var seen={};seen[start]=0;var q=[start];var res=[];
  while(q.length){var n=q.shift();if(seen[n]>=steps)continue;
-  neighbors(n).forEach(function(m){if(seen[m]!=null)return;if(m[0]==="H"&&occupied[m])return;
-   seen[m]=seen[n]+1;res.push(m);if(m[0]==="H")q.push(m);});}
+  neighbors(n).forEach(function(m){if(seen[m]!=null)return;if(m[0]==="C"&&occupied[m])return;
+   seen[m]=seen[n]+1;res.push(m);if(m[0]==="C")q.push(m);});}
  return res;
 }
 function distToRoom(start,room){var seen={};seen[start]=0;var q=[start];
  while(q.length){var n=q.shift();if(n==="R"+room)return seen[n];
-  neighbors(n).forEach(function(m){if(seen[m]==null){seen[m]=seen[n]+1;if(m[0]==="H"||m==="R"+room)q.push(m);}});}
+  neighbors(n).forEach(function(m){if(seen[m]==null){seen[m]=seen[n]+1;if(m[0]==="C"||m==="R"+room)q.push(m);}});}
  return 99;}
 var C={screen:"home",name:"",nameDraft:"",codeDraft:"",code:"",mySeat:0,isHost:false,solo:false,busy:"",error:"",chat:[],freeNote:"",marks:{},
  home:{pc:4,botFill:true,diff:"中等",speed:"中"},room:null,hostSeat:0,leaving:false,seenGameId:null,selSus:0,selWeap:0,selRoom:0,accuseMode:false};
@@ -143,7 +164,7 @@ function startGame(){
  deck=shuffle(deck);
  var hands=[];for(i=0;i<pc;i++)hands.push([]);
  deck.forEach(function(c,i){hands[i%pc].push(c);});
- var starts=["H0-1","H1-2","H2-5","H5-8","H7-8","H3-6"];
+ var starts=STARTS;
  var weapRooms=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,6);
  H.started=true;
  H.G={id:Date.now()+"-"+Math.random(),pc:pc,turn:0,phase:"move",dice:0,reach:[],answer:ans,hands:hands,
@@ -152,7 +173,7 @@ function startGame(){
  C.marks={};C.freeNote="";C.accuseMode=false;
  broadcastAll();scheduleBot();
 }
-function occupiedHalls(exceptSeat){var occ={};for(var i=0;i<H.G.pc;i++){if(i===exceptSeat)continue;var n=H.G.susPos[i];if(n[0]==="H")occ[n]=true;}return occ;}
+function occupiedHalls(exceptSeat){var occ={};for(var i=0;i<6;i++){if(i===exceptSeat)continue;var n=H.G.susPos[i];if(n[0]==="C")occ[n]=true;}return occ;}
 function nextActive(from){for(var k=1;k<=H.G.pc;k++){var i=(from+k)%H.G.pc;if(!H.G.eliminated[i])return i;}return from;}
 function endTurn(){var G=H.G;G.suggestion=null;G.dice=0;G.reach=[];G.turn=nextActive(G.turn);G.phase="move";
  logG("輪到 "+H.seats[G.turn].name+"（"+SUS[G.turn][0]+"）。");}
@@ -188,7 +209,7 @@ function handleAction(seat,a){
   if(G.reach.indexOf(a.node)<0)return;
   G.susPos[seat]=a.node;G.reach=[];G.movedBy[seat]=false;
   if(a.node[0]==="R"){G.phase="suggest";logG(H.seats[seat].name+" 進入"+ROOMS[+a.node[1]][0]+"。");}
-  else{G.phase="done";logG(H.seats[seat].name+" 移動到走廊。");}
+  else{G.phase="done";logG(H.seats[seat].name+" 在大廳格子上移動。");}
  }else if(a.t==="suggest"&&G.phase==="suggest"){
   var room=+G.susPos[seat][1];
   G.susPos[a.sus]="R"+room;G.weapPos[a.weap]=room;
@@ -490,12 +511,12 @@ function toggleReady(){var s=H.seats[C.mySeat];if(!s)return;var v=!s.ready;
 function rulesHtml(){return '<details class="rules"><summary>完整規則</summary><ul>'
  +'<li><b>人數</b>：3～6 人。6 位嫌犯（紅小姐、黃上校、梅教授、綠先生、藍夫人、白太太）、6 種兇器、9 個房間。</li>'
  +'<li><b>設置</b>：嫌犯、兇器、地點各隨機抽 1 張封進機密文件（真相），其餘 18 張洗勻發給玩家（人數不同張數可能不一）。玩家依座位順序扮演嫌犯，紅小姐先行；沒人扮演的嫌犯棋子也留在板上。</li>'
- +'<li><b>移動</b>：輪到你擲骰，沿走廊移動至多骰子點數（點亮的格子可點），進入房間立即停止。在四個角落房間可改走秘密通道到對角房間；若你的棋子是被別人的推測叫進房間的，輪到你可留在原房直接推測。</li>'
+ +'<li><b>移動</b>：棋盤照原棋盤多格子走——房間在洋房四周，中央大廳是一格一格的格子。輪到你擲骰，逐格移動至多骰子點數（點亮的格子可點，不能斜走、不能穿過別人站的格子、不能停在別人站的格子），走到房門格再進房間，進入房間立即停止。書房↔廚房、客廳↔溫室有秘密通道，輪到你可改走秘密通道直接到另一間房推測；若你的棋子是被別人的推測叫進房間的，輪到你可留在原房直接推測。</li>'
  +'<li><b>推測</b>：在房間裡指定一位嫌犯與一種兇器（地點就是你所在的房間），該嫌犯與兇器棋子會被移到這個房間。從你的下家開始，依序第一位手中有相符牌的人，必須私下出示其中 1 張給你看（其他人看不到）；若無人能出示，紀錄會公開顯示。</li>'
  +'<li><b>指控</b>：自己回合可指控任意嫌犯＋地點＋兇器組合，一局只能指控一次。正確立即獲勝；錯誤出局，不能再移動或指控，但仍須出示牌否定別人的推測。若所有人指控錯誤，兇手逃脫、無人獲勝。</li>'
  +'<li><b>筆記</b>：下方調查清單可點按標記（✕ 排除／？ 存疑／★ 重點），只有自己看得到；自由筆記下一局自動清除。</li>'
  +'<li><b>機器人</b>：難度簡單／中等／困難／專家，速度超慢／慢／中／快。機器人只用自己的手牌與別人出示給它的牌推理，不看隱藏資訊。</li>'
- +'<li><b>網頁版說明</b>：棋盤簡化為 9 房間＋走廊格；朋友用房間碼加入、免帳號，房主頁面要保持開啟。切到背景回前景會自動重連同一房間碼；手機系統若凍結頁面，背景期間無法保證連線。</li>'
+ +'<li><b>網頁版說明</b>：棋盤為洋房平面圖，9 個房間在四周、中央大廳多格子逐格移動；朋友用房間碼加入、免帳號，房主頁面要保持開啟。切到背景回前景會自動重連同一房間碼；手機系統若凍結頁面，背景期間無法保證連線。</li>'
  +'</ul></details>';}
 function homeHtml(){
  return '<div class="hero"><h1>妙探尋兇</h1><p>豪宅命案，兇手就在六位嫌犯之中。擲骰走遍九個房間，提出推測、逼出線索，搶先指控真正的兇手、地點與兇器。3～6 人，朋友用房間碼加入，免帳號。</p></div>'
@@ -535,24 +556,30 @@ function roomHtml(){
  return h+rulesHtml();
 }
 function boardHtml(G){
- var cells="";
- for(var gy=0;gy<5;gy++)for(var gx=0;gx<5;gx++){
-  if(gx%2===0&&gy%2===0){var r=(gy/2)*3+(gx/2);var node="R"+r;
-   var toks="";for(var i=0;i<6;i++)if(G.susPos[i]===node)toks+='<span class="tok" style="background:'+SUS[i][1]+'">'+SUS[i][0]+'</span>';
-   var weaps=[];for(var w=0;w<6;w++)if(G.weapPos[w]===r)weaps.push(WEAP[w][1]+WEAP[w][0]);
-   var reach=G.phase==="moving"&&G.turn===C.mySeat&&G.reach.indexOf(node)>=0;
-   cells+='<button class="cell room r'+r+(reach?" reach":"")+'" '+(reach?'onclick="doAction({t:\'moveTo\',node:\''+node+'\'})"':"disabled")+'>'
-    +'<div class="rtop"><span class="rname">'+ROOMS[r][1]+ROOMS[r][0]+(SECRET[r]!=null?" 🕳️":"")+'</span><span class="furn">'+ROOM_FURN[r]+'</span></div>'
-    +(weaps.length?'<div class="weap">'+weaps.join("、")+'</div>':"")
-    +'<div class="tokens">'+toks+'</div></button>';
-  }else if((gx%2===1&&gy%2===0)||(gx%2===0&&gy%2===1)){
-   var a,b;
-   if(gy%2===0){a=(gy/2)*3+((gx-1)/2);b=a+1;}else{a=((gy-1)/2)*3+(gx/2);b=a+3;}
-   var hn="H"+Math.min(a,b)+"-"+Math.max(a,b);
-   var ht="";for(var j=0;j<6;j++)if(G.susPos[j]===hn)ht+='<span class="tok" style="background:'+SUS[j][1]+'">'+SUS[j][0]+'</span>';
-   var hr=G.phase==="moving"&&G.turn===C.mySeat&&G.reach.indexOf(hn)>=0;
-   cells+='<button class="cell hall '+(gy%2===0?"hall-h":"hall-v")+(hr?" reach":"")+'" '+(hr?'onclick="doAction({t:\'moveTo\',node:\''+hn+'\'})"':"disabled")+'><span class="halltag">走廊</span><div class="tokens">'+ht+'</div></button>';
-  }else cells+='<div class="cell blank" aria-hidden="true"></div>';
+ var cells="",moving=G.phase==="moving"&&G.turn===C.mySeat;
+ function roomCell(r){
+  var rc=ROOM_RECT[r],node="R"+r,toks="",weaps=[];
+  for(var i=0;i<6;i++)if(G.susPos[i]===node)toks+='<span class="tok" style="background:'+SUS[i][1]+'">'+SUS[i][0]+'</span>';
+  for(var w=0;w<6;w++)if(G.weapPos[w]===r)weaps.push(WEAP[w][1]+WEAP[w][0]);
+  var reach=moving&&G.reach.indexOf(node)>=0;
+  return '<button class="cell room r'+r+(reach?" reach":"")+'" style="grid-column:'+(rc[0]+1)+' / span '+rc[2]+';grid-row:'+(rc[1]+1)+' / span '+rc[3]+'" '
+   +(reach?'onclick="doAction({t:\'moveTo\',node:\''+node+'\'})"':"disabled")+'>'
+   +'<div class="rtop"><span class="rname">'+ROOMS[r][1]+ROOMS[r][0]+(SECRET[r]!=null?" 🕳️":"")+'</span><span class="furn">'+ROOM_FURN[r]+'</span></div>'
+   +(weaps.length?'<div class="weap">'+weaps.join("、")+'</div>':"")
+   +'<div class="tokens">'+toks+'</div></button>';
+ }
+ for(var y=0;y<BH;y++)for(var x=0;x<BW;x++){
+  var key=x+","+y,r=ROOM_AT[key];
+  if(r!=null){if(ROOM_RECT[r][0]===x&&ROOM_RECT[r][1]===y)cells+=roomCell(r);continue;}
+  var tb=null;for(var t=0;t<TABLES.length;t++)if(TABLES[t][0]===x&&TABLES[t][1]===y)tb=TABLES[t];
+  if(tb){cells+='<div class="tableblock" aria-hidden="true" style="grid-column:'+(x+1)+' / span '+tb[2]+';grid-row:'+(y+1)+' / span '+tb[3]+'"></div>';continue;}
+  if(BLOCKED[key])continue;
+  var node="C"+key,pawn="";
+  for(var i=0;i<6;i++)if(G.susPos[i]===node)pawn='<span class="pawn" title="'+SUS[i][0]+'" style="background:'+SUS[i][1]+'">'+SUS[i][0][0]+'</span>';
+  var cls="sq"+((x+y)%2?" alt":"")+(((x===5||x===12)&&y>=4&&y<=13)||(x===9&&y>=7&&y<=11)?" carpet":"")+(DOOR_AT[key]!=null?" door":"");
+  var reach=moving&&G.reach.indexOf(node)>=0;
+  if(reach)cells+='<button class="'+cls+' reach" title="移動到這格" onclick="doAction({t:\'moveTo\',node:\''+node+'\'})">'+pawn+'</button>';
+  else cells+='<div class="'+cls+'"'+(DOOR_AT[key]!=null?' title="'+ROOMS[DOOR_AT[key]][0]+'房門"':"")+'>'+pawn+'</div>';
  }
  return '<div class="board">'+cells+'</div>';
 }
@@ -603,7 +630,7 @@ function gameHtml(){
    if(cur[0]==="R"&&SECRET[+cur[1]]!=null)h+='<button class="pillbtn" onclick="doAction({t:\'secret\'})">🕳️ 走秘密通道到'+ROOMS[SECRET[+cur[1]]][0]+'</button>';
    if(cur[0]==="R"&&G.movedBy[me])h+='<button class="pillbtn" onclick="doAction({t:\'stay\'})">留在'+ROOMS[+cur[1]][0]+'直接推測</button>';
   }else if(G.phase==="moving"){
-   h+='<p>擲出 <b>'+G.dice+'</b> 點，點亮的房間／走廊可以移動過去（進房間就停止）。</p>';
+   h+='<p>擲出 <b>'+G.dice+'</b> 點，點亮的格子可以移動過去，走到房門格可進房間（進房間就停止）。</p>';
   }else if(G.phase==="suggest"){
    var room=+G.susPos[me][1];
    h+='<p>你在<b>'+ROOMS[room][0]+'</b>，選擇推測的嫌犯與兇器：</p>'
@@ -714,7 +741,7 @@ html.cv-reduced *,html.cv-reduced *::before,html.cv-reduced *::after{animation:n
 <script>
 /* cover-restyle-v1 */
 (function(){
-var CFG={"slug": "miao-tan-xun-xiong", "title": "妙探尋兇", "sub": "豪宅命案推理 · 3～6 人 · 免帳號，房間碼加入", "scene": "<svg viewBox=\"0 0 1000 800\" preserveAspectRatio=\"xMidYMid slice\"><defs><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#17102b\"/><stop offset=\".55\" stop-color=\"#33204f\"/><stop offset=\"1\" stop-color=\"#120d1f\"/></linearGradient></defs><rect width=\"1000\" height=\"800\" fill=\"url(#sky)\"/><circle cx=\"855\" cy=\"105\" r=\"52\" fill=\"#f7ead0\"/><circle cx=\"832\" cy=\"92\" r=\"46\" fill=\"#241743\"/><g fill=\"#ffffff\"><circle cx=\"90\" cy=\"80\" r=\"3\"/><circle cx=\"210\" cy=\"140\" r=\"2.5\"/><circle cx=\"420\" cy=\"70\" r=\"3\"/><circle cx=\"610\" cy=\"120\" r=\"2.5\"/><circle cx=\"730\" cy=\"60\" r=\"3\"/></g><path d=\"M0 800 L0 640 L1000 640 L1000 800Z\" fill=\"#0d0918\"/><rect x=\"250\" y=\"330\" width=\"500\" height=\"330\" fill=\"#3a2440\"/><path d=\"M225 335 L500 190 L775 335Z\" fill=\"#1d1230\"/><rect x=\"455\" y=\"250\" width=\"90\" height=\"95\" fill=\"#2c1a3e\"/><path d=\"M445 255 L500 205 L555 255Z\" fill=\"#160d28\"/><rect x=\"478\" y=\"278\" width=\"44\" height=\"52\" rx=\"20\" fill=\"#ffd97a\"/><g fill=\"#ffd97a\"><rect x=\"300\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"395\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"553\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"648\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"300\" y=\"500\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"648\" y=\"500\" width=\"52\" height=\"70\" rx=\"24\"/></g><rect x=\"462\" y=\"505\" width=\"76\" height=\"155\" rx=\"36\" fill=\"#160d28\"/><circle cx=\"522\" cy=\"588\" r=\"6\" fill=\"#ffc94d\"/><g fill=\"#0d0918\"><path d=\"M90 660 l58-230 l58 230Z\"/><path d=\"M772 660 l58-230 l58 230Z\"/></g><text x=\"150\" y=\"725\" font-size=\"54\">🔍</text><text x=\"790\" y=\"730\" font-size=\"50\">🕯️</text></svg>", "guide": "<h3>🏆 怎樣獲勝</h3><p>豪宅發生命案：6 位嫌犯、6 種兇器、9 個房間，各有 1 張封進機密文件。搶先正確指控「誰、在哪裡、用什麼兇器」的人獲勝。</p><h3>🎲 移動</h3><p>輪到你擲骰，沿走廊移動，進入房間就停止。角落房間可走秘密通道到對角；被別人的推測叫進房間時，輪到你可留在原房直接推測。</p><h3>🔍 推測</h3><p>在房間裡指定一位嫌犯和一種兇器，該嫌犯與兇器會被移到這個房間。從下家開始，第一位有相符牌的人私下出示 1 張給你看。</p><h3>⚖️ 指控</h3><p>自己回合可指控任意組合，整局只有一次機會。指控錯誤出局（仍須出示牌），正確立即破案。</p><h3>📝 筆記</h3><p>遊戲畫面下方有調查清單，點按標記排除／存疑／重點，只有自己看得到。</p>"};
+var CFG={"slug": "miao-tan-xun-xiong", "title": "妙探尋兇", "sub": "豪宅命案推理 · 3～6 人 · 免帳號，房間碼加入", "scene": "<svg viewBox=\"0 0 1000 800\" preserveAspectRatio=\"xMidYMid slice\"><defs><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#17102b\"/><stop offset=\".55\" stop-color=\"#33204f\"/><stop offset=\"1\" stop-color=\"#120d1f\"/></linearGradient></defs><rect width=\"1000\" height=\"800\" fill=\"url(#sky)\"/><circle cx=\"855\" cy=\"105\" r=\"52\" fill=\"#f7ead0\"/><circle cx=\"832\" cy=\"92\" r=\"46\" fill=\"#241743\"/><g fill=\"#ffffff\"><circle cx=\"90\" cy=\"80\" r=\"3\"/><circle cx=\"210\" cy=\"140\" r=\"2.5\"/><circle cx=\"420\" cy=\"70\" r=\"3\"/><circle cx=\"610\" cy=\"120\" r=\"2.5\"/><circle cx=\"730\" cy=\"60\" r=\"3\"/></g><path d=\"M0 800 L0 640 L1000 640 L1000 800Z\" fill=\"#0d0918\"/><rect x=\"250\" y=\"330\" width=\"500\" height=\"330\" fill=\"#3a2440\"/><path d=\"M225 335 L500 190 L775 335Z\" fill=\"#1d1230\"/><rect x=\"455\" y=\"250\" width=\"90\" height=\"95\" fill=\"#2c1a3e\"/><path d=\"M445 255 L500 205 L555 255Z\" fill=\"#160d28\"/><rect x=\"478\" y=\"278\" width=\"44\" height=\"52\" rx=\"20\" fill=\"#ffd97a\"/><g fill=\"#ffd97a\"><rect x=\"300\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"395\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"553\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"648\" y=\"385\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"300\" y=\"500\" width=\"52\" height=\"70\" rx=\"24\"/><rect x=\"648\" y=\"500\" width=\"52\" height=\"70\" rx=\"24\"/></g><rect x=\"462\" y=\"505\" width=\"76\" height=\"155\" rx=\"36\" fill=\"#160d28\"/><circle cx=\"522\" cy=\"588\" r=\"6\" fill=\"#ffc94d\"/><g fill=\"#0d0918\"><path d=\"M90 660 l58-230 l58 230Z\"/><path d=\"M772 660 l58-230 l58 230Z\"/></g><text x=\"150\" y=\"725\" font-size=\"54\">🔍</text><text x=\"790\" y=\"730\" font-size=\"50\">🕯️</text></svg>", "guide": "<h3>🏆 怎樣獲勝</h3><p>豪宅發生命案：6 位嫌犯、6 種兇器、9 個房間，各有 1 張封進機密文件。搶先正確指控「誰、在哪裡、用什麼兇器」的人獲勝。</p><h3>🎲 移動</h3><p>棋盤照原棋盤多格子走：房間在洋房四周，中央大廳一格一格逐格移動，經房門進入房間就停止。書房↔廚房、客廳↔溫室有秘密通道；被別人的推測叫進房間時，輪到你可留在原房直接推測。</p><h3>🔍 推測</h3><p>在房間裡指定一位嫌犯和一種兇器，該嫌犯與兇器會被移到這個房間。從下家開始，第一位有相符牌的人私下出示 1 張給你看。</p><h3>⚖️ 指控</h3><p>自己回合可指控任意組合，整局只有一次機會。指控錯誤出局（仍須出示牌），正確立即破案。</p><h3>📝 筆記</h3><p>遊戲畫面下方有調查清單，點按標記排除／存疑／重點，只有自己看得到。</p>"};
 var KEY="cover-settings-"+CFG.slug;
 var S={sound:true,volume:80,reduced:false};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(typeof p.sound==="boolean")S.sound=p.sound;if(typeof p.volume==="number")S.volume=Math.max(0,Math.min(100,p.volume));if(typeof p.reduced==="boolean")S.reduced=p.reduced;}}catch(e){}
