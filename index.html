@@ -395,7 +395,7 @@ function reopenHostPeer(code){
 function createRoom(){
  var name=(C.nameDraft||"").trim()||"玩家1";C.name=name;
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
- cleanupPeer();C.busy="create";C.error="";C.chat=[];render();
+ clearRestore();cleanupPeer();C.busy="create";C.error="";C.chat=[];render();
  var code=makeCode();var peer=new Peer(PEER_PREFIX+code.toLowerCase(),{pingInterval:3000});C.peer=peer;
  peer.on("open",function(){
   C.isHost=true;C.solo=false;C.code=code;C.mySeat=0;C.busy="";C.screen="room";C.freeNote="";C.marks={};C.leaving=false;
@@ -415,7 +415,7 @@ function joinRoom(isReconnect,isRetry){
  if(!code){C.error="請輸入房間碼。";render();return;}
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
  cleanupPeer();C.busy="join";C.error="";C.name=name;C.code=code;C.leaving=false;
- if(!isReconnect){C.chat=[];C.freeNote="";C.marks={};C.joinTryNo=joinTries+1;}
+ if(!isReconnect){clearRestore();C.chat=[];C.freeNote="";C.marks={};C.joinTryNo=joinTries+1;}
  render();
  var peer=new Peer(undefined,{pingInterval:3000});C.peer=peer;var settled=false;
  function failJoin(msg){if(settled||gen!==joinGen)return;settled=true;
@@ -446,7 +446,7 @@ function joinRoom(isReconnect,isRetry){
  peer.on("error",function(){if(C.peer!==peer||settled||gen!==joinGen)return;
   if(C.busy==="join")failJoin("找不到這個房間，請確認房間碼是否正確，房主的頁面也要保持開啟。");});
 }
-function cancelJoin(){if(C.busy!=="join")return;joinGen++;clearTimeout(joinRetryTimer);C.busy="";cleanupPeer();C.error="已取消加入。";render();}
+function cancelJoin(){if(C.busy!=="join")return;joinGen++;clearTimeout(joinRetryTimer);clearRestore();C.busy="";cleanupPeer();C.error="已取消加入。";render();}
 function uiKick(i){if(!C.isHost||!H||C.solo)return;var s=H.seats[i];if(!s||s.isBot||i===H.hostSeat)return;
  if(!confirm("確定要把「"+s.name+"」移出房間嗎？"))return;
  if(H.kickedNames.indexOf(s.name)<0)H.kickedNames.push(s.name);
@@ -455,7 +455,7 @@ function uiKick(i){if(!C.isHost||!H||C.solo)return;var s=H.seats[i];if(!s||s.isB
  else H.seats[i]=null;
  stopCountdown();broadcastAll();render();checkReady();scheduleBot();}
 function quickSolo(){
- var name=(C.nameDraft||"").trim()||"玩家1";C.name=name;cleanupPeer();
+ var name=(C.nameDraft||"").trim()||"玩家1";C.name=name;clearRestore();cleanupPeer();
  C.isHost=true;C.solo=true;C.code="SOLO";C.mySeat=0;C.busy="";C.error="";C.chat=[];C.freeNote="";C.marks={};
  H=newHost("SOLO",JSON.parse(JSON.stringify(C.home)),true);
  H.seats=[];for(var i=0;i<H.settings.pc;i++)H.seats.push(i===0?seatObj(name,false):seatObj("機器人"+i,true));
@@ -467,7 +467,7 @@ function abortGame(){if(!confirm("確定要中止這局嗎？"))return;
   C.screen=C.solo?"home":"room";if(C.solo){H=null;C.isHost=false;}
   broadcastAll();render();checkReady();}
 }
-function leaveAll(){C.leaving=true;cleanupPeer();H=null;C.isHost=false;C.solo=false;C.screen="home";C.busy="";C.room=null;render();}
+function leaveAll(){C.leaving=true;joinGen++;clearTimeout(joinRetryTimer);clearRestore();cleanupPeer();H=null;C.isHost=false;C.solo=false;C.screen="home";C.busy="";C.room=null;render();}
 function playAgain(){if(C.solo){quickSolo();return;}
  if(C.isHost&&H){H.started=false;H.G=null;H.seats=H.seats.map(function(s){if(s&&s.isBot)return null;if(s)s.ready=false;return s;});
   C.screen="room";broadcastAll();render();checkReady();}}
@@ -679,7 +679,7 @@ function render(){
  var activeId=document.activeElement&&document.activeElement.id;
  var selStart=null;try{selStart=document.activeElement.selectionStart;}catch(e){}
  var scrollY=window.scrollY;
- app.innerHTML=C.screen==="home"?homeHtml():C.screen==="room"?roomHtml():gameHtml();
+ app.innerHTML=C.screen==="home"?homeHtml():C.screen==="room"?roomHtml():C.screen==="restore"?restoreHtml():gameHtml();
  window.scrollTo(0,scrollY);
  if(activeId==="chatInput"||activeId==="noteInput"||activeId==="nameInput"||activeId==="codeInput"){
   var el=document.getElementById(activeId);
@@ -688,13 +688,68 @@ function render(){
 }
 function wakeSync(){
  if(C.isHost&&H&&C.peer&&(C.peer.disconnected||C.peer.destroyed))hostPeerRecover(C.peer,C.code);
- else if(!C.isHost&&!C.solo&&C.screen!=="home"&&(!C.conn||!C.conn.open)&&!C.leaving)joinRoom(true);
+ else if(!C.isHost&&!C.solo&&C.screen!=="home"&&C.screen!=="restore"&&(!C.conn||!C.conn.open)&&!C.leaving)joinRoom(true);
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wakeSync();});
 window.addEventListener("pageshow",wakeSync);window.addEventListener("focus",wakeSync);window.addEventListener("online",wakeSync);
 setInterval(wakeSync,5000);
+/* refresh-restore-v1: 重新整理留在原房間/遊戲，不跳回創房首頁 */
+var RESTORE_KEY=PEER_PREFIX+"refresh-restore-v1";
+var restoring=false;
+function clearRestore(){try{sessionStorage.removeItem(RESTORE_KEY);}catch(e){}}
+function saveRestore(){
+ if(restoring)return;
+ try{
+  if(C.screen==="home"){clearRestore();return;}
+  if(C.leaving)return;
+  if(!C.solo&&!C.code)return;
+  if(C.isHost&&!H)return;
+  var data={v:1,ts:Date.now(),screen:C.screen,name:C.name,code:C.code,mySeat:C.mySeat,
+   isHost:!!C.isHost,solo:!!C.solo,hostSeat:C.hostSeat,home:C.home,chat:C.chat,
+   freeNote:C.freeNote,marks:C.marks,seenGameId:C.seenGameId,selSus:C.selSus,selWeap:C.selWeap,selRoom:C.selRoom,accuseMode:C.accuseMode};
+  if(C.isHost&&H){data.H=JSON.parse(JSON.stringify(H));data.H.countdown=0;
+   if(data.H.seats)data.H.seats=data.H.seats.map(function(s){if(s)s.peerId=null;return s;});}
+  sessionStorage.setItem(RESTORE_KEY,JSON.stringify(data));
+ }catch(e){}
+}
+function restoreHtml(){
+ return '<div class="card"><h2>重新連線中…</h2><p class="sub">正在接回房間 '+esc(C.code)+' 的原座位，不用重新創房。房主頁面要保持開啟。</p>'
+ +'<button class="bigbtn" onclick="leaveAll()">離開，回到首頁</button></div>';
+}
+function tryRestore(){
+ var raw=null;try{raw=sessionStorage.getItem(RESTORE_KEY);}catch(e){}
+ if(!raw)return false;
+ var d=null;try{d=JSON.parse(raw);}catch(e){}
+ if(!d||d.v!==1||!d.name||(!d.code&&!d.solo)){clearRestore();return false;}
+ try{var q=new URLSearchParams(location.search);var room=q.get("room");
+  if(room&&(d.solo||room.toUpperCase()!==String(d.code).toUpperCase()))return false;}catch(e){}
+ C.name=d.name;C.nameDraft=d.name;C.codeDraft=d.solo?"":d.code;C.code=d.code||"";
+ C.mySeat=(typeof d.mySeat==="number"?d.mySeat:0);C.hostSeat=d.hostSeat||0;if(d.home)C.home=d.home;
+ C.chat=d.chat||[];C.freeNote=d.freeNote||"";C.marks=d.marks||{};C.seenGameId=d.seenGameId||null;C.selSus=d.selSus||0;C.selWeap=d.selWeap||0;C.selRoom=d.selRoom||0;C.accuseMode=!!d.accuseMode;
+ C.leaving=false;C.error="";C.busy="";
+ if(d.isHost&&d.H&&d.H.seats){
+  H=d.H;H.countdown=0;C.isHost=true;C.solo=!!d.solo;
+  if(typeof H.hostSeat==="number")C.mySeat=H.hostSeat;
+  var guestAway=false;
+  H.seats.forEach(function(s,i){if(!s)return;s.peerId=null;
+   if(i===H.hostSeat){s.connected=true;s.awayBot=false;if("away" in s)s.away=false;}
+   else if(!s.isBot){s.connected=false;if("away" in s)s.away=false;if(H.started){s.awayBot=true;guestAway=true;}}});
+  C.screen=H.started?"game":"room";C.room=roomView();C.hostSeat=H.hostSeat;
+  if(!C.solo&&typeof Peer!=="undefined")reopenHostPeer(C.code);
+  setTimeout(function(){if(!C.isHost||!H)return;checkReady();scheduleBot();render();},guestAway?5000:600);
+  return true;
+ }
+ if(d.solo){clearRestore();return false;}
+ C.isHost=false;C.solo=false;H=null;C.room=null;C.screen="restore";restoring=true;
+ setTimeout(function(){restoring=false;if(!C.leaving&&C.screen==="restore")joinRoom(true);},50);
+ return true;
+}
+setInterval(saveRestore,800);
+window.addEventListener("pagehide",saveRestore);
+window.addEventListener("beforeunload",saveRestore);
 (function init(){
  try{var q=new URLSearchParams(location.search);var room=q.get("room");if(room)C.codeDraft=room.toUpperCase();}catch(e){}
+ tryRestore();
  render();
 })();
 </script>
