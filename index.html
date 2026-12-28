@@ -31,7 +31,7 @@ html[data-theme="light"] .err{background:#ffe1e1;color:#7a1414}
 .pcard{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:9px 11px}
 .pcard.turn{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}.pcard.me .pname{color:var(--gold)}
 .pname{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pstats{font-size:13px;color:var(--muted);white-space:nowrap}
+.pstats{font-size:13px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(0,0,0,.35);vertical-align:-2px;margin-right:6px}
 .board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:linear-gradient(160deg,#241536,#3d1a2e);border:1px solid var(--line);border-radius:18px;padding:10px}
 html[data-theme="light"] .board{background:linear-gradient(160deg,#e7dcff,#ffdfe9)}
@@ -66,8 +66,8 @@ details.rules summary{cursor:pointer;font-weight:800;font-size:17px;padding:12px
 .result{background:linear-gradient(135deg,#2a1245,#6d1f3c);color:#fff;border-radius:18px;padding:20px;margin-bottom:12px;font-size:20px;font-weight:800}
 html[data-theme="light"] .result{background:linear-gradient(135deg,#d9c8ff,#ffd3e0);color:#21163d}
 @media(max-width:760px){.grid2,.below{grid-template-columns:1fr}.layout{grid-template-columns:1fr}
-.players{flex-direction:row;flex-wrap:wrap}.pcard{flex:1 1 30%;min-width:104px;padding:7px 8px}
-.cell{min-height:86px;padding:6px}.cell .rname{font-size:15px}.board{gap:4px;padding:6px}}
+.players{flex-direction:row;flex-wrap:wrap}.pcard{flex:1 1 calc(33.333% - 6px);min-width:0;padding:7px 8px}
+.cell{min-height:86px;padding:6px;min-width:0}.cell .rname{font-size:15px}.board{gap:4px;padding:6px;grid-template-columns:repeat(5,minmax(0,1fr))}.layout>*{min-width:0}}
 </style></head><body><div class="wrap" id="app"></div>
 <script>
 var SUS=[["紅小姐","#e8436b","🌹"],["黃上校","#f2c230","🎖️"],["梅教授","#9b6dd6","📚"],["綠先生","#37b56a","🌿"],["藍夫人","#4a90d9","🦚"],["白太太","#f2f2f2","🕊️"]];
