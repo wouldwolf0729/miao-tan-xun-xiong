@@ -604,10 +604,15 @@ function gameHtml(){
   +'</div>';}
  h+='</div><div>'+boardHtml(G);
  var myHand=G.hands[me]||[];
- h+='<div class="card" style="margin-top:12px"><h2>我的手牌（只有自己看得到）</h2><div class="hand">'
-  +myHand.map(function(c){return '<div class="hcard">'+cardIcon(c)+" "+cardName(c)+'<small>'+cardCat(c)+'</small></div>';}).join("")+'</div>';
+ h+='<div class="card" style="margin-top:12px"><h2>我的手牌（只有自己看得到）</h2>'
+  +[["S","人物"],["W","兇器"],["R","地點"]].map(function(cat){
+    var cs=myHand.filter(function(c){return c[0]===cat[0];});
+    if(!cs.length)return "";
+    return '<div class="lbl">'+cat[1]+'</div><div class="hand">'
+     +cs.map(function(c){return '<div class="hcard">'+cardIcon(c)+" "+cardName(c)+'<small>'+cat[1]+'</small></div>';}).join("")+'</div>';
+   }).join("");
  var known=G.known[me]||[];
- if(known.length)h+='<p class="sub">別人出示給我看過：'+known.map(function(c){return cardIcon(c)+cardName(c);}).join("、")+'</p>';
+ if(known.length)h+='<p class="sub">別人出示給我看過：'+known.slice().sort(function(a,b){return "SWR".indexOf(a[0])-"SWR".indexOf(b[0]);}).map(function(c){return cardIcon(c)+cardName(c);}).join("、")+'</p>';
  if(G.suggestion&&G.suggestion.shownCard&&(G.suggestion.by===me||G.suggestion.showSeat===me))
   h+='<p><b>剛才出示的牌：'+cardIcon(G.suggestion.shownCard)+cardName(G.suggestion.shownCard)+'</b></p>';
  h+='</div></div><div class="side"><div class="prompt">';
@@ -654,11 +659,14 @@ function gameHtml(){
  }
  h+='</div><div class="log">'+G.log.slice().reverse().map(function(l){return "<div>"+esc(l)+"</div>";}).join("")+'</div></div></div>';
  /* checklist + note + chat */
- var allCards=[];SUS.forEach(function(x,i){allCards.push(["S",i]);});WEAP.forEach(function(x,i){allCards.push(["W",i]);});ROOMS.forEach(function(x,i){allCards.push(["R",i]);});
- h+='<div class="below"><div class="card"><h2>調查清單（只有自己看得到，點按標記）</h2><div class="check">'
-  +allCards.map(function(c){var k=c[0]+c[1];var m=C.marks[k]||"";
-   return '<button onclick="cycleMark(\''+k+'\')">'+(m?m+" ":"")+cardIcon(c)+cardName(c)+'</button>';}).join("")
-  +'</div><div class="lbl">私人筆記</div><textarea id="noteInput" rows="3" placeholder="自由記錄推理…" oninput="C.freeNote=this.value">'+esc(C.freeNote)+'</textarea></div>'
+ var catCards=[["人物",SUS.map(function(x,i){return ["S",i];})],["兇器",WEAP.map(function(x,i){return ["W",i];})],["地點",ROOMS.map(function(x,i){return ["R",i];})]];
+ h+='<div class="below"><div class="card"><h2>調查清單（只有自己看得到，點按標記）</h2>'
+  +catCards.map(function(cat){
+    return '<div class="lbl">'+cat[0]+'</div><div class="check">'
+     +cat[1].map(function(c){var k=c[0]+c[1];var m=C.marks[k]||"";
+       return '<button onclick="cycleMark(\''+k+'\')">'+(m?m+" ":"")+cardIcon(c)+cardName(c)+'</button>';}).join("")
+     +'</div>';}).join("")
+  +'<div class="lbl">私人筆記</div><textarea id="noteInput" rows="3" placeholder="自由記錄推理…" oninput="C.freeNote=this.value">'+esc(C.freeNote)+'</textarea></div>'
   +'<div class="card"><h2>玩家聊天室</h2><div class="chat-list" id="chatList">'
   +C.chat.map(function(m){return '<div class="chat-msg'+(m.seat===me?" mine":"")+'"><div class="chat-meta">'+esc(m.name)+'</div>'+esc(m.text)+'</div>';}).join("")
   +'</div><div class="chat-form"><input id="chatInput" maxlength="200" placeholder="輸入訊息，Enter 送出" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="primary" onclick="sendChat()">送出</button></div></div></div>';
